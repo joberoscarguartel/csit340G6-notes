@@ -56,8 +56,18 @@ function Notes() {
     const { name, value } = event.target
     setForm((currentForm) => ({ ...currentForm, [name]: value }))
   }
-  const handleDelete = useCallback((id) => {
-    setNotes(notes.filter((note) => note.id !== id))
+  const handleDelete = useCallback(async (id) => {
+    try {
+      const res = await fetch(API_URL + '/notes/' + id, {
+        method: 'DELETE',
+      })
+      if (!res.ok) {
+        throw new Error('The server answered ' + res.status)
+      }
+      setNotes(notes.filter((note) => note.id !== id))
+    } catch (err) {
+      setError(err.message)
+    }
   }, [notes])
   async function handleSubmit(event) {
     event.preventDefault()
